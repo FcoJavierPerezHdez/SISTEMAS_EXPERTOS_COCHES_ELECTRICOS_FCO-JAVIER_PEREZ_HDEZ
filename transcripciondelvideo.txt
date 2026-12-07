@@ -1,0 +1,45 @@
+Hola, muy buenas. Soy Francisco Javier Pérez Hernández y en el día de hoy voy a presentar mi trabajo del RA2 de Sistemas Expertos, que va a ayudar al tema de la compra de vehículo eléctrico en la Región de Murcia. Primero que nada, para el trabajo creo una carpeta, meto dentro lo que es el cuaderno de trabajo, que va a ser el .ipynb de Tarea SE, luego la lista blanca en PDF y el dataset. Importante: vamos a crear un entorno virtual; para ello creamos la carpeta .venv y metemos dentro las dependencias y las extensiones que vamos a utilizar. Recalcar que vamos a utilizar Jupyter Notebook y, en este caso, Python.
+
+Carga inicial de datos (PDF y CSV base)
+
+Entonces ya tenemos todo ejecutado. Luego, las primeras celdas que nos van a salir ya vienen predefinidas, es decir, las pasa el profesor por el enunciado. Si las queremos explicar un poco: importamos lo que son las librerías; con patron definimos una expresión regular que vamos a utilizar y definimos manualmente lo que son las columnas. Aquí vemos el texto extraído; esto nos muestra el texto que se extrae. Aquí lo que cambia básicamente es que ahora, en las dos últimas columnas, en vez de ser SI y NO, se pasa a True y False, o sea, se ha convertido en booleano; aquí podemos ver que se ha pasado. Luego aquí identificamos la tercera columna, que en este caso corresponde al tipo de vehículo (si es eléctrico o no), y ahora en vez de ponerte «Eléctricos puros» te pone True —en este caso son todos eléctricos— y EV, que es el título que se ha convertido también y se ha abreviado, básicamente. Luego vamos a leer otra vez el dataset y lo vamos a imprimir. Entonces ahora tenemos Marca, Modelo, Tipo, PrecioConIVA, Operacion y SalarioBruto; ahora tenemos estas columnas también que antes no teníamos.
+
+Preparación de datos y cruce con la Lista Blanca (Left Join)
+
+Ahora sí que pasamos a nuestro código. Releemos el dataset, normalizamos teniendo en cuenta las mayúsculas y los espacios extra para que no se nos interrumpa al cruzar, y cruzamos el dataset con la lista blanca —en este caso con el PDF— mediante left join. Aquí tenemos la tabla que se nos ha generado. Hay que resaltar en este caso PrecioConIVA y SalarioBruto, que nos salen aquí como float64; es decir, como no es una palabra ni es una letra, sino un número, es un valor float. Si fuera texto sería string, o si fuera booleano saldría True y False, pero en este caso es un número y por eso sale float.
+
+Plantillas (deftemplate) y reglas (defrule) en clipspy
+
+Y ahora pasamos con la parte número dos. Una vez tenemos todas las tablas limpias, vamos a pasar con el motor de clipspy. Nos vamos directamente aquí con los deftemplate que tenemos hechos: el primero, coche, guarda los datos de entrada de cada fila; luego calculo-autoplus, que es donde vamos guardando por separado los cuatro porcentajes de los criterios EEE —que los tenemos por aquí—, y todos empiezan por -1.0 básicamente porque cada regla modifica su valor una sola vez y no entra en un bucle; y luego en ayuda se guardan las subvenciones calculadas.
+
+Luego aquí abajo vamos a pasar con las reglas del defrule:
+
+Plan Auto+: primero que nada se asegura de que no sobrepasa los 54.450 € con IVA ya incluido y, si entra en precio, las cuatro reglas van sumando el porcentaje eléctrico —ya sea el 50 % en EV o el 25 % en PHEV—, el económico, etcétera.
+
+CAE: en la regla del CAE nos dan 900 € si entregamos o vendemos un coche de combustión.
+
+IRPF Estatal: espera a que ya exista el hecho de Auto+ y tiene en cuenta que, si ya existe, se le resta al precio del coche y le aplica el 15 % sobre ese precio neto con un tope de 3.000 €.
+
+IRPF Murcia: restan primero lo que es el Auto+, descartan los coches de más de 45.000 € con IVA incluido o rentas de 60.000 €, y aplican el 30 %, 22,5 % o 15 % según el tramo con un límite máximo de 7.000 €, como aquí podemos ver.
+
+Y luego aquí abajo, por último, al final de la celda hay un bucle for que, con df_completo, lo que hace es montar la cadena de cada hecho coche y lo inserta con env.assert_string(). Al pulsarlo, ejecutarlo y lanzarlo con env.run(), vemos que el motor termina disparando exactamente 58 reglas.
+
+Resultados detallados, tabla resumen y comprobación de casos
+
+Y rápidamente vamos a pasar con la parte final, donde vamos a mostrar los resultados detallados y la tabla resumen. Este primer for recorre lo que es la memoria de trabajo en env.facts(), mira el tema de las ayudas y las agrupa en ayudas_por_coche. Luego el otro for recorre los siete vehículos y, con el bucle interior, va pasando por las cuatro ayudas, las agrupa en total_esperado, imprime cada motivo y constituye df_resumen.
+
+Una vez que se ejecuta todo esto —ahí está el df_resumen—, sale un informe detallado con las ayudas de cada coche, lo que está excluido y su tabla. Y por último, si queremos comprobar los resultados así por encima:
+
+El Mercedes-Benz de 60.000 € queda fuera tanto de Auto+ como de Murcia y solo recibe 900 € del CAE y 3.000 € de IRPF estatal.
+
+El Tesla Model Y y el Xpeng G6 cobran los 3.600 €.
+
+El BYD (Atto 2 DM-i) se frena justo antes del tope de los 7.000 € legales y suma 13.150 €.
+
+El BYD Atto (Atto 3) recibe 2.925 € de Auto+ y 3.000 € de IRPF estatal.
+
+El Hyundai Inster, al bajar su base neta de 20.000 €, cobra el 15 % proporcional en el IRPF estatal.
+
+Y por último el Skoda Epiq, el MY27, cumple con todos los requisitos europeos y se lleva el 100 % de Auto+.
+
+Así que bueno, con esto concluye el trabajo. Muchas gracias.
